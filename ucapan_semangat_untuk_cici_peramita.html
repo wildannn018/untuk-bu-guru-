@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Semangat Terus, Cici Peramita ✨</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Playfair Display -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            serif: ['"Playfair Display"', 'serif'],
+          },
+          colors: {
+            cream: '#FFFDF9',
+            peach: {
+              50: '#FFF8F4',
+              100: '#FFEDE3',
+              200: '#FFD6C2',
+              300: '#FFB594',
+              400: '#FF8D60',
+              500: '#F46A3B',
+            },
+            blush: {
+              50: '#FFF5F7',
+              100: '#FFE4EA',
+              200: '#FFC7D4',
+              300: '#FF9BB2',
+              400: '#F4688A',
+            },
+            gold: {
+              300: '#F3D28E',
+              400: '#E5B85C',
+              500: '#D49E35',
+            },
+            cocoa: {
+              700: '#5C4742',
+              800: '#42312D',
+              900: '#2E211E',
+            }
+          },
+          animation: {
+            'float': 'float 4s ease-in-out infinite',
+            'pulse-soft': 'pulseSoft 2.5s ease-in-out infinite',
+            'pop-in': 'popIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-10px)' },
+            },
+            pulseSoft: {
+              '0%, 100%': { transform: 'scale(1)' },
+              '50%': { transform: 'scale(1.04)' },
+            },
+            popIn: {
+              '0%': { opacity: '0', transform: 'scale(0.92) translateY(12px)' },
+              '100%': { opacity: '1', transform: 'scale(1) translateY(0)' },
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background: linear-gradient(135deg, #FFFDF9 0%, #FFF3EC 45%, #FFEAF0 100%);
+      color: #42312D;
+      overflow-x: hidden;
+    }
+
+    /* Efek kertas kaca hangat */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 214, 194, 0.65);
+      box-shadow: 0 20px 45px -15px rgba(212, 130, 100, 0.16);
+    }
+
+    /* Animasi Kelopak Bunga / Konfeti */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    /* Animasi Peluk / Hati Melayang */
+    @keyframes floatUpFade {
+      0% {
+        opacity: 1;
+        transform: translateY(0) scale(0.7) rotate(0deg);
+      }
+      50% {
+        opacity: 0.95;
+        transform: translateY(-65px) scale(1.15) rotate(12deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-135px) scale(0.9) rotate(-10deg);
+      }
+    }
+
+    .floating-emoji {
+      position: fixed;
+      pointer-events: none;
+      z-index: 50;
+      font-size: 1.75rem;
+      animation: floatUpFade 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Transisi kartu kutipan */
+    .quote-transition {
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+    .quote-hidden {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-peach-200 selection:text-cocoa-900">
+
+  <!-- Canvas Konfeti & Kelopak Bunga -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Tombol Kontrol Audio (Pojok Kanan Atas) -->
+  <div class="fixed top-4 right-4 z-50 flex items-center gap-2">
+    <button
+      id="sound-toggle-btn"
+      type="button"
+      aria-label="Aktifkan atau bisukan efek suara lembut"
+      class="glass-card flex items-center gap-2 px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium text-cocoa-800 hover:bg-white transition shadow-sm active:scale-95"
+    >
+      <i id="sound-icon" data-lucide="volume-2" class="w-4 h-4 text-peach-500"></i>
+      <span id="sound-label">Suara Lembut: Aktif</span>
+    </button>
+  </div>
+
+  <!-- Toast Notifikasi Non-Blocking -->
+  <div
+    id="toast-box"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-3"
+  >
+    <div class="bg-cocoa-900/90 text-cream px-5 py-2.5 rounded-full text-sm font-medium shadow-lg flex items-center gap-2">
+      <span id="toast-emoji">✨</span>
+      <span id="toast-text">Tersimpan!</span>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       1. LAYAR PEMBUKA (AMPLOP / KARTU INTERAKTIF)
+  ========================================================== -->
+  <section
+    id="envelope-screen"
+    class="min-h-screen flex flex-col items-center justify-center px-4 py-12 relative z-20 transition-all duration-700"
+  >
+    <!-- Dekorasi Cahaya Latar -->
+    <div class="absolute top-16 left-10 w-48 h-48 bg-peach-200/40 rounded-full blur-3xl -z-10"></div>
+    <div class="absolute bottom-16 right-10 w-56 h-56 bg-blush-200/40 rounded-full blur-3xl -z-10"></div>
+
+    <div class="max-w-md w-full glass-card rounded-3xl p-7 sm:p-10 text-center relative overflow-hidden animate-pop-in">
+      <!-- Garis Aksen Emas Atas -->
+      <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-peach-300 via-gold-400 to-blush-300"></div>
+
+      <!-- Ikon Amplop / Segel -->
+      <div class="mx-auto mb-6 w-20 h-20 rounded-2xl bg-gradient-to-br from-peach-100 to-blush-100 border border-peach-200 flex items-center justify-center shadow-inner animate-float">
+        <span class="text-4xl" role="img" aria-label="Surat">💌</span>
+      </div>
+
+      <span class="inline-block px-3.5 py-1 rounded-full bg-peach-100/80 text-peach-500 text-xs font-semibold tracking-wider uppercase mb-3">
+        Kartu Apresiasi &amp; Semangat
+      </span>
+
+      <h1 class="font-serif text-2xl sm:text-3xl font-bold text-cocoa-900 leading-snug mb-3">
+        Ada Pesan Spesial untuk <span class="text-peach-500 italic">Cici Peramita</span> ✨
+      </h1>
+
+      <p class="text-sm sm:text-base text-cocoa-700/90 leading-relaxed mb-8">
+        Sebuah pengingat kecil yang hangat, khusus disiapkan untuk menemani langkah dan harimu hari ini.
+      </p>
+
+      <button
+        id="open-letter-btn"
+        type="button"
+        class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-2xl bg-gradient-to-r from-peach-400 via-peach-500 to-blush-400 text-white font-semibold text-base shadow-lg shadow-peach-300/50 hover:shadow-xl hover:brightness-105 active:scale-95 transition-all cursor-pointer animate-pulse-soft"
+      >
+        <span>Buka Pesan</span>
+        <i data-lucide="sparkles" class="w-5 h-5"></i>
+      </button>
+
+      <p class="mt-4 text-xs text-cocoa-700/60">
+        Ketuk tombol di atas untuk membuka kartu
+      </p>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       2. KONTEN UTAMA UCAPAN SEMANGAT
+  ========================================================== -->
+  <main
+    id="main-content"
+    class="hidden max-w-2xl mx-auto px-4 pt-16 pb-20 space-y-7 relative z-20"
+  >
+    <!-- KARTU 1: PESAN UTAMA YANG MENYENTUH HATI -->
+    <article class="glass-card rounded-3xl p-6 sm:p-10 relative overflow-hidden animate-pop-in">
+      <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-gold-300 via-peach-400 to-blush-300"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+        <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-peach-100 text-peach-500 text-xs font-semibold">
+          <span>🌸</span> Untukmu Hari Ini
+        </span>
+        <span id="current-date-badge" class="text-xs font-medium text-cocoa-700/70"></span>
+      </div>
+
+      <h2 class="font-serif text-2xl sm:text-4xl font-bold text-cocoa-900 leading-tight mb-5">
+        Hai, <span class="text-peach-500">Cici Peramita</span>! ☀️
+      </h2>
+
+      <div id="main-message-body" class="space-y-4 text-cocoa-800 text-sm sm:text-base leading-relaxed">
+        <!-- Diisi otomatis via JS agar mendukung kustomisasi -->
+      </div>
+
+      <!-- Penutup & Nama Pengirim -->
+      <div class="mt-7 pt-5 border-t border-peach-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <p class="text-xs text-cocoa-700/70">Dengan penuh kehangatan &amp; dukungan,</p>
+          <p id="sender-display" class="font-serif italic text-lg font-semibold text-cocoa-900 mt-0.5">
+            Seseorang yang selalu mendukungmu 💛
+          </p>
+        </div>
+        <button
+          id="replay-confetti-btn"
+          type="button"
+          class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-peach-50 hover:bg-peach-100 text-peach-500 text-xs font-semibold border border-peach-200 transition active:scale-95"
+        >
+          <span>🌸</span> Tabur Bunga Lagi
+        </button>
+      </div>
+    </article>
+
+    <!-- KARTU 2: AMBIL KARTU SEMANGAT / KUTIPAN HARI INI -->
+    <section class="glass-card rounded-3xl p-6 sm:p-8 animate-pop-in" style="animation-delay: 0.1s;">
+      <div class="flex items-center justify-between gap-2 mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-gold-300/30 border border-gold-400/40 flex items-center justify-center text-xl">
+            ✨
+          </div>
+          <div>
+            <h3 class="font-serif text-lg sm:text-xl font-bold text-cocoa-900">
+              Kartu Semangat Cici
+            </h3>
+            <p class="text-xs text-cocoa-700/75">Ambil afirmasi &amp; pengingat baik kapan pun kamu butuh</p>
+          </div>
+        </div>
+        <span id="quote-counter" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-cream border border-peach-200 text-cocoa-700">
+          #1
+        </span>
+      </div>
+
+      <!-- Kotak Kutipan -->
+      <div class="my-5 p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-peach-50 via-cream to-blush-50 border border-peach-200/80 min-h-[132px] flex flex-col justify-center relative">
+        <span id="quote-category" class="inline-block self-start text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-white/90 text-peach-500 border border-peach-200/60 mb-2.5">
+          Afirmasi Positif
+        </span>
+        <p id="quote-text" class="quote-transition font-serif italic text-base sm:text-lg text-cocoa-900 leading-relaxed">
+          "Cici, kamu tidak harus menyelesaikan semuanya sekaligus hari ini. Satu langkah kecil dengan hati yang tenang sudah merupakan kemajuan yang luar biasa."
+        </p>
+      </div>
+
+      <button
+        id="draw-quote-btn"
+        type="button"
+        class="w-full py-3.5 px-5 rounded-2xl bg-cocoa-900 hover:bg-cocoa-800 text-cream font-semibold text-sm sm:text-base flex items-center justify-center gap-2 shadow-md transition active:scale-[0.98] cursor-pointer"
+      >
+        <i data-lucide="sparkles" class="w-4 h-4 text-gold-300"></i>
+        <span>Ambil Kartu Semangat Baru</span>
+      </button>
+    </section>
+
+    <!-- KARTU 3: KIRIM PELUK VIRTUAL & BATERAI SEMANGAT CICI -->
+    <section class="glass-card rounded-3xl p-6 sm:p-8 animate-pop-in" style="animation-delay: 0.2s;">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-blush-100 border border-blush-200 flex items-center justify-center text-xl">
+            🔋
+          </div>
+          <div>
+            <h3 class="font-serif text-lg sm:text-xl font-bold text-cocoa-900">
+              Baterai Semangat Cici
+            </h3>
+            <p class="text-xs text-cocoa-700/75">Ketuk tombol di bawah untuk mengisi ulang energimu</p>
+          </div>
+        </div>
+        <span id="battery-percent-text" class="font-bold text-lg sm:text-xl text-peach-500">
+          40%
+        </span>
+      </div>
+
+      <!-- Progress Bar Baterai -->
+      <div class="w-full h-5 bg-peach-100/90 rounded-full p-1 border border-peach-200/80 overflow-hidden my-4">
+        <div
+          id="battery-fill"
+          class="h-full rounded-full bg-gradient-to-r from-peach-300 via-peach-400 to-blush-400 transition-all duration-500 ease-out flex items-center justify-end pr-2"
+          style="width: 40%;"
+        >
+          <span class="w-2 h-2 rounded-full bg-white/80"></span>
+        </div>
+      </div>
+
+      <p id="battery-status-msg" class="text-xs sm:text-sm text-cocoa-700 mb-5 text-center font-medium">
+        Masih butuh tambahan kehangatan dan pelukan virtual nih! 🤗
+      </p>
+
+      <div class="flex flex-col sm:flex-row gap-3">
+        <button
+          id="hug-btn"
+          type="button"
+          class="flex-1 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-blush-400 to-peach-400 hover:brightness-105 text-white font-semibold text-sm sm:text-base flex items-center justify-center gap-2 shadow-md shadow-blush-200/60 transition active:scale-95 cursor-pointer"
+        >
+          <span>🤗 Kirim Peluk Virtual &amp; Isi Energi</span>
+        </button>
+
+        <button
+          id="reset-battery-btn"
+          type="button"
+          title="Isi ulang baterai dari awal"
+          class="hidden py-3.5 px-4 rounded-2xl bg-peach-50 hover:bg-peach-100 text-cocoa-800 border border-peach-200 font-medium text-xs sm:text-sm transition active:scale-95"
+        >
+          Isi Ulang Lagi
+        </button>
+      </div>
+    </section>
+
+    <!-- KARTU 4: MODE KUSTOMISASI PENGIRIM (PERSONALISASI) -->
+    <section class="glass-card rounded-3xl p-5 sm:p-7 animate-pop-in" style="animation-delay: 0.3s;">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="text-lg">✍️</span>
+          <div>
+            <h4 class="font-semibold text-sm sm:text-base text-cocoa-900">
+              Personalisasi Pesan &amp; Pengirim
+            </h4>
+            <p class="text-xs text-cocoa-700/75">Ubah isi pesan atau nama pengirim agar makin personal</p>
+          </div>
+        </div>
+        <button
+          id="toggle-edit-btn"
+          type="button"
+          class="px-3.5 py-2 rounded-xl bg-white hover:bg-peach-50 text-cocoa-800 border border-peach-200 text-xs font-semibold transition active:scale-95"
+        >
+          Edit Pesan
+        </button>
+      </div>
+
+      <!-- Panel Form Edit (Tersembunyi secara default) -->
+      <form id="customizer-form" class="hidden mt-5 pt-5 border-t border-peach-200/70 space-y-4">
+        <div>
+          <label for="input-sender" class="block text-xs font-semibold text-cocoa-800 mb-1.5">
+            Nama Pengirim
+          </label>
+          <input
+            id="input-sender"
+            type="text"
+            maxlength="60"
+            placeholder="Contoh: Sahabatmu, Rani / Kakakmu"
+            class="w-full px-4 py-2.5 rounded-xl bg-white border border-peach-200 text-sm text-cocoa-900 focus:outline-none focus:ring-2 focus:ring-peach-300"
+          />
+        </div>
+
+        <div>
+          <label for="input-message" class="block text-xs font-semibold text-cocoa-800 mb-1.5">
+            Isi Pesan Semangat untuk Cici Peramita
+          </label>
+          <textarea
+            id="input-message"
+            rows="5"
+            maxlength="1200"
+            placeholder="Tulis kata-kata penyemangat terbaikmu untuk Cici..."
+            class="w-full px-4 py-2.5 rounded-xl bg-white border border-peach-200 text-sm text-cocoa-900 leading-relaxed focus:outline-none focus:ring-2 focus:ring-peach-300"
+          ></textarea>
+          <p class="text-[11px] text-cocoa-700/65 mt-1">
+            Tips: Pisahkan paragraf dengan baris baru (Enter).
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <button
+            id="reset-default-btn"
+            type="button"
+            class="px-3.5 py-2 rounded-xl text-xs font-medium text-cocoa-700 hover:bg-peach-100/60 transition"
+          >
+            Kembalikan Pesan Bawaan
+          </button>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              id="copy-share-link-btn"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-peach-100 hover:bg-peach-200/70 text-cocoa-900 text-xs font-semibold transition active:scale-95"
+            >
+              <i data-lucide="link" class="w-3.5 h-3.5"></i>
+              <span>Salin Link Pesan</span>
+            </button>
+
+            <button
+              type="submit"
+              class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-peach-500 hover:bg-peach-400 text-white text-xs font-semibold shadow-sm transition active:scale-95"
+            >
+              <i data-lucide="check" class="w-3.5 h-3.5"></i>
+              <span>Simpan Perubahan</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- Footer Kecil -->
+    <footer class="text-center text-xs text-cocoa-700/60 pt-2">
+      Dibuat dengan sepenuh hati untuk menyemangati <span class="font-semibold text-cocoa-800">Cici Peramita</span> 🌸
+    </footer>
+  </main>
+
+  <script>
+    // Inisialisasi ikon Lucide
+    lucide.createIcons();
+
+    /* =========================================================
+       1. WEB AUDIO API (NADA LONCENG & HARPA LEMBUT TANPA FILE EKSTERNAL)
+    ========================================================== */
+    let audioCtx = null;
+    let isSoundEnabled = true;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    // Memainkan satu nada lonceng lembut
+    function playSoftTone(freq, startTimeOffset = 0, duration = 1.2, volume = 0.08) {
+      if (!isSoundEnabled) return;
+      try {
+        initAudio();
+        const now = audioCtx.currentTime + startTimeOffset;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+
+        // Envelope lembut (attack halus, decay panjang seperti wind chime)
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(volume, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration + 0.05);
+      } catch (err) {
+        // Abaikan jika browser memblokir audio sebelum interaksi
+      }
+    }
+
+    // Melodi pembuka saat amplop dibuka (Akord C Major 9 hangat)
+    function playOpeningChime() {
+      const notes = [523.25, 659.25, 783.99, 987.77, 1174.66]; // C5, E5, G5, B5, D6
+      notes.forEach((freq, idx) => {
+        playSoftTone(freq, idx * 0.11, 1.8, 0.07);
+      });
+    }
+
+    // Nada saat mengambil kartu kutipan
+    function playCardChime() {
+      playSoftTone(659.25, 0, 0.9, 0.06);
+      playSoftTone(880.00, 0.09, 1.1, 0.06);
+    }
+
+    // Nada saat menekan tombol peluk / baterai
+    function playHugChime(isFull = false) {
+      if (isFull) {
+        [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => {
+          playSoftTone(f, i * 0.08, 1.4, 0.08);
+        });
+      } else {
+        playSoftTone(587.33, 0, 0.7, 0.06);
+        playSoftTone(783.99, 0.07, 0.8, 0.06);
+      }
+    }
+
+    const soundToggleBtn = document.getElementById('sound-toggle-btn');
+    const soundLabel = document.getElementById('sound-label');
+    const soundIcon = document.getElementById('sound-icon');
+
+    soundToggleBtn.addEventListener('click', () => {
+      isSoundEnabled = !isSoundEnabled;
+      if (isSoundEnabled) {
+        soundLabel.textContent = 'Suara Lembut: Aktif';
+        soundIcon.setAttribute('data-lucide', 'volume-2');
+        playSoftTone(783.99, 0, 0.6, 0.05);
+      } else {
+        soundLabel.textContent = 'Suara: Bisu';
+        soundIcon.setAttribute('data-lucide', 'volume-x');
+      }
+      lucide.createIcons();
+    });
+
+    /* =========================================================
+       2. ANIMASI KONFETI & KELOPAK BUNGA BERJATUHAN
+    ========================================================== */
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let animationFrameId = null;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    const petalColors = ['#FFB594', '#FF9BB2', '#F3D28E', '#FFD6C2', '#F4688A', '#FDE68A'];
+
+    class Petal {
+      constructor(burst = false) {
+        this.x = burst ? canvas.width / 2 + (Math.random() - 0.5) * 160 : Math.random() * canvas.width;
+        this.y = burst ? canvas.height * 0.42 : -20 - Math.random() * 100;
+        this.size = 6 + Math.random() * 7;
+        this.color = petalColors[Math.floor(Math.random() * petalColors.length)];
+        this.speedY = burst ? (Math.random() * -6 - 2) : (1.1 + Math.random() * 1.8);
+        this.speedX = burst ? (Math.random() - 0.5) * 10 : (Math.random() - 0.5) * 1.4;
+        this.gravity = burst ? 0.14 : 0;
+        this.angle = Math.random() * Math.PI * 2;
+        this.spin = (Math.random() - 0.5) * 0.08;
+        this.opacity = 0.85 + Math.random() * 0.15;
+        this.shape = Math.random() > 0.35 ? 'petal' : 'sparkle';
+      }
+
+      update() {
+        this.speedY += this.gravity;
+        this.x += this.speedX + Math.sin(this.angle) * 0.6;
+        this.y += this.speedY;
+        this.angle += this.spin;
+        if (this.y > canvas.height - 80) {
+          this.opacity -= 0.015;
+        }
+      }
+
+      draw() {
+        if (this.opacity <= 0) return;
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.angle);
+        ctx.globalAlpha = Math.max(0, this.opacity);
+        ctx.fillStyle = this.color;
+
+        if (this.shape === 'petal') {
+          // Bentuk kelopak bunga lembut
+          ctx.beginPath();
+          ctx.moveTo(0, -this.size);
+          ctx.bezierCurveTo(this.size, -this.size, this.size, this.size, 0, this.size);
+          ctx.bezierCurveTo(-this.size, this.size, -this.size, -this.size, 0, -this.size);
+          ctx.fill();
+        } else {
+          // Bentuk kilau bintang kecil
+          ctx.beginPath();
+          ctx.arc(0, 0, this.size * 0.45, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+
+    function triggerFlowerShower(count = 75) {
+      for (let i = 0; i < count; i++) {
+        particles.push(new Petal(i < count * 0.45));
+      }
+      if (!animationFrameId) {
+        animateParticles();
+      }
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach((p) => {
+        p.update();
+        p.draw();
+      });
+      particles = particles.filter((p) => p.y < canvas.height + 30 && p.opacity > 0);
+
+      if (particles.length > 0) {
+        animationFrameId = requestAnimationFrame(animateParticles);
+      } else {
+        animationFrameId = null;
+      }
+    }
+
+    /* =========================================================
+       3. TRANSISI PEMBUKA AMPLOP -> KONTEN UTAMA
+    ========================================================== */
+    const envelopeScreen = document.getElementById('envelope-screen');
+    const mainContent = document.getElementById('main-content');
+    const openLetterBtn = document.getElementById('open-letter-btn');
+    const replayConfettiBtn = document.getElementById('replay-confetti-btn');
+
+    // Tampilkan tanggal hari ini dalam Bahasa Indonesia
+    const dateBadge = document.getElementById('current-date-badge');
+    const todayStr = new Date().toLocaleDateString('id-ID', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric'
+    });
+    dateBadge.textContent = todayStr;
+
+    openLetterBtn.addEventListener('click', () => {
+      playOpeningChime();
+      triggerFlowerShower(95);
+
+      envelopeScreen.classList.add('opacity-0', 'scale-95', 'pointer-events-none');
+      setTimeout(() => {
+        envelopeScreen.classList.add('hidden');
+        mainContent.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }, 420);
+    });
+
+    replayConfettiBtn.addEventListener('click', () => {
+      playSoftTone(783.99, 0, 0.9, 0.06);
+      playSoftTone(987.77, 0.08, 1.0, 0.06);
+      triggerFlowerShower(65);
+    });
+
+    /* =========================================================
+       4. FITUR KARTU SEMANGAT / KUTIPAN HARI INI
+    ========================================================== */
+    const encouragementCards = [
+      {
+        category: "Afirmasi Positif",
+        text: "Cici, kamu tidak harus menyelesaikan semuanya sekaligus hari ini. Satu langkah kecil dengan hati yang tenang sudah merupakan kemajuan yang luar biasa."
+      },
+      {
+        category: "Apresiasi Diri",
+        text: "Terima kasih sudah bertahan dan berjuang sejauh ini, Cici Peramita. Semua usaha diam-diam yang kamu lakukan pasti akan berbuah manis pada waktunya."
+      },
+      {
+        category: "Pengingat Istirahat",
+        text: "Jangan lupa tarik napas dalam-dalam, minum segelas air putih, dan lemaskan bahumu sebentar. Kamu berhak istirahat tanpa merasa bersalah."
+      },
+      {
+        category: "Sinar Kebaikan",
+        text: "Kehadiranmu membawa kehangatan bagi orang-orang di sekitarmu. Semoga hari ini semesta membalas kebaikan hatimu dengan kejutan yang membahagiakan."
+      },
+      {
+        category: "Kekuatan & Ketangguhan",
+        text: "Hari yang berat bukan berarti hidupmu buruk, Cici. Itu hanya tanda bahwa kamu sedang bertumbuh menjadi pribadi yang jauh lebih kuat dan bijaksana."
+      },
+      {
+        category: "Self-Love",
+        text: "Perlakukan dirimu sendiri selembut kamu memperlakukan orang yang paling kamu sayangi. Kamu berharga, kamu cukup, dan kamu pantas bahagia."
+      },
+      {
+        category: "Semangat Baru",
+        text: "Tidak apa-apa jika hari ini berjalan lebih lambat dari rencana. Matahari pun butuh waktu untuk terbit sepenuhnya—tetap bersinar dengan caramu sendiri, Cici!"
+      },
+      {
+        category: "Pengingat Bahagia",
+        text: "Semoga hal-hal kecil hari ini membuatmu tersenyum: secangkir minuman favorit, lagu yang enak didengar, atau pesan hangat yang mengingatkanmu bahwa kamu disayangi."
+      }
+    ];
+
+    let currentQuoteIndex = 0;
+    let drawCount = 1;
+
+    const drawQuoteBtn = document.getElementById('draw-quote-btn');
+    const quoteTextEl = document.getElementById('quote-text');
+    const quoteCategoryEl = document.getElementById('quote-category');
+    const quoteCounterEl = document.getElementById('quote-counter');
+
+    drawQuoteBtn.addEventListener('click', () => {
+      playCardChime();
+
+      // Pilih indeks acak yang berbeda dari sebelumnya
+      let nextIndex;
+      do {
+        nextIndex = Math.floor(Math.random() * encouragementCards.length);
+      } while (nextIndex === currentQuoteIndex && encouragementCards.length > 1);
+
+      currentQuoteIndex = nextIndex;
+      drawCount++;
+
+      quoteTextEl.classList.add('quote-hidden');
+      setTimeout(() => {
+        const card = encouragementCards[currentQuoteIndex];
+        quoteCategoryEl.textContent = card.category;
+        quoteTextEl.textContent = `"${card.text}"`;
+        quoteCounterEl.textContent = `#${drawCount}`;
+        quoteTextEl.classList.remove('quote-hidden');
+      }, 220);
+    });
+
+    /* =========================================================
+       5. FITUR PELUK VIRTUAL & BATERAI SEMANGAT CICI
+    ========================================================== */
+    let batteryLevel = 40;
+    const hugBtn = document.getElementById('hug-btn');
+    const resetBatteryBtn = document.getElementById('reset-battery-btn');
+    const batteryFill = document.getElementById('battery-fill');
+    const batteryPercentText = document.getElementById('battery-percent-text');
+    const batteryStatusMsg = document.getElementById('battery-status-msg');
+
+    const floatingIcons = ['🤗', '💖', '✨', '🌸', '💛', '🌟', '🌷'];
+
+    function spawnFloatingEmojis(x, y) {
+      for (let i = 0; i < 6; i++) {
+        const span = document.createElement('span');
+        span.className = 'floating-emoji';
+        span.textContent = floatingIcons[Math.floor(Math.random() * floatingIcons.length)];
+        const offsetX = (Math.random() - 0.5) * 140;
+        const offsetY = (Math.random() - 0.5) * 30;
+        span.style.left = `${x + offsetX}px`;
+        span.style.top = `${y + offsetY}px`;
+        document.body.appendChild(span);
+
+        setTimeout(() => {
+          span.remove();
+        }, 1450);
+      }
+    }
+
+    function updateBatteryUI() {
+      batteryFill.style.width = `${batteryLevel}%`;
+      batteryPercentText.textContent = `${batteryLevel}%`;
+
+      if (batteryLevel < 60) {
+        batteryStatusMsg.textContent = 'Masih butuh tambahan kehangatan dan pelukan virtual nih! 🤗';
+      } else if (batteryLevel < 85) {
+        batteryStatusMsg.textContent = 'Energi positif mulai mengalir! Terus tambah lagi ya, Cici ✨';
+      } else if (batteryLevel < 100) {
+        batteryStatusMsg.textContent = 'Hampir penuh! Senyum Cici sudah mulai terlihat bersinar 🌸';
+      } else {
+        batteryStatusMsg.textContent = '100% PENUH! Baterai Semangat Cici Peramita siap menaklukkan hari ini! 🎉💛';
+        resetBatteryBtn.classList.remove('hidden');
+      }
+    }
+
+    hugBtn.addEventListener('click', (e) => {
+      // Koordinat munculnya hati melayang (mendukung klik & sentuhan)
+      const rect = hugBtn.getBoundingClientRect();
+      const posX = e.clientX || rect.left + rect.width / 2;
+      const posY = e.clientY || rect.top;
+
+      spawnFloatingEmojis(posX, posY);
+
+      if (batteryLevel < 100) {
+        batteryLevel = Math.min(100, batteryLevel + 15);
+        const justReachedFull = batteryLevel === 100;
+        playHugChime(justReachedFull);
+        updateBatteryUI();
+
+        if (justReachedFull) {
+          triggerFlowerShower(80);
+          showToast('🎉', 'Baterai Semangat Cici 100% Penuh!');
+        }
+      } else {
+        // Tetap bisa kirim peluk ekstra meski sudah 100%
+        playHugChime(false);
+        showToast('🤗', 'Peluk hangat ekstra terkirim untuk Cici!');
+      }
+    });
+
+    resetBatteryBtn.addEventListener('click', () => {
+      batteryLevel = 40;
+      resetBatteryBtn.classList.add('hidden');
+      updateBatteryUI();
+      playSoftTone(523.25, 0, 0.5, 0.05);
+    });
+
+    /* =========================================================
+       6. FITUR KUSTOMISASI PESAN & PENGIRIM (LOCALSTORAGE + URL)
+    ========================================================== */
+    const DEFAULT_DATA = {
+      sender: 'Seseorang yang selalu mendukungmu 💛',
+      message: [
+        'Semoga hari ini menyambutmu dengan hal-hal baik dan hati yang lapang. Aku tahu belakangan ini mungkin ada banyak hal yang kamu pikirkan, kerjakan, atau perjuangkan diam-diam.',
+        'Ingat ya, Cici: kamu sudah melakukan yang terbaik, dan setiap proses yang sedang kamu jalani sekarang sedang membentukmu menjadi versi terbaik dari dirimu sendiri. Jangan terlalu keras pada dirimu sendiri jika ada hal yang belum berjalan sempurna.',
+        'Teruslah melangkah dengan percaya diri, jaga kesehatanmu, jangan lupa tersenyum hari ini, dan percayalah bahwa kamu punya kekuatan luar biasa untuk melewati semuanya. Semangat terus, Cici Peramita!'
+      ].join('\n\n')
+    };
+
+    const mainMessageBody = document.getElementById('main-message-body');
+    const senderDisplay = document.getElementById('sender-display');
+    const toggleEditBtn = document.getElementById('toggle-edit-btn');
+    const customizerForm = document.getElementById('customizer-form');
+    const inputSender = document.getElementById('input-sender');
+    const inputMessage = document.getElementById('input-message');
+    const resetDefaultBtn = document.getElementById('reset-default-btn');
+    const copyShareLinkBtn = document.getElementById('copy-share-link-btn');
+
+    function showToast(emoji, text) {
+      const toastBox = document.getElementById('toast-box');
+      document.getElementById('toast-emoji').textContent = emoji;
+      document.getElementById('toast-text').textContent = text;
+      toastBox.classList.remove('opacity-0', 'translate-y-3');
+      setTimeout(() => {
+        toastBox.classList.add('opacity-0', 'translate-y-3');
+      }, 2600);
+    }
+
+    function renderMessageContent(sender, message) {
+      senderDisplay.textContent = sender || DEFAULT_DATA.sender;
+      mainMessageBody.innerHTML = '';
+
+      const paragraphs = (message || DEFAULT_DATA.message)
+        .split(/\n+/)
+        .map((p) => p.trim())
+        .filter(Boolean);
+
+      paragraphs.forEach((text) => {
+        const p = document.createElement('p');
+        p.textContent = text;
+        mainMessageBody.appendChild(p);
+      });
+    }
+
+    function loadSavedData() {
+      // 1. Cek parameter URL terlebih dahulu (jika dibuka dari link yang dibagikan)
+      const params = new URLSearchParams(window.location.search);
+      const urlSender = params.get('dari');
+      const urlMsg = params.get('pesan');
+
+      if (urlSender || urlMsg) {
+        const data = {
+          sender: urlSender || DEFAULT_DATA.sender,
+          message: urlMsg || DEFAULT_DATA.message
+        };
+        renderMessageContent(data.sender, data.message);
+        inputSender.value = data.sender;
+        inputMessage.value = data.message;
+        return;
+      }
+
+      // 2. Cek localStorage
+      try {
+        const saved = JSON.parse(localStorage.getItem('cici_peramita_card_v1'));
+        if (saved && (saved.sender || saved.message)) {
+          renderMessageContent(saved.sender, saved.message);
+          inputSender.value = saved.sender || DEFAULT_DATA.sender;
+          inputMessage.value = saved.message || DEFAULT_DATA.message;
+          return;
+        }
+      } catch (e) {
+        // Fallback jika localStorage tidak tersedia
+      }
+
+      // 3. Gunakan pesan bawaan
+      renderMessageContent(DEFAULT_DATA.sender, DEFAULT_DATA.message);
+      inputSender.value = DEFAULT_DATA.sender;
+      inputMessage.value = DEFAULT_DATA.message;
+    }
+
+    toggleEditBtn.addEventListener('click', () => {
+      const isHidden = customizerForm.classList.contains('hidden');
+      if (isHidden) {
+        customizerForm.classList.remove('hidden');
+        toggleEditBtn.textContent = 'Tutup Editor';
+      } else {
+        customizerForm.classList.add('hidden');
+        toggleEditBtn.textContent = 'Edit Pesan';
+      }
+    });
+
+    customizerForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const newSender = inputSender.value.trim() || DEFAULT_DATA.sender;
+      const newMessage = inputMessage.value.trim() || DEFAULT_DATA.message;
+
+      try {
+        localStorage.setItem(
+          'cici_peramita_card_v1',
+          JSON.stringify({ sender: newSender, message: newMessage })
+        );
+      } catch (err) {
+        // Abaikan jika penyimpanan dibatasi
+      }
+
+      renderMessageContent(newSender, newMessage);
+      playSoftTone(880, 0, 0.7, 0.06);
+      showToast('✨', 'Pesan spesial berhasil diperbarui!');
+    });
+
+    resetDefaultBtn.addEventListener('click', () => {
+      try {
+        localStorage.removeItem('cici_peramita_card_v1');
+      } catch (err) {}
+
+      inputSender.value = DEFAULT_DATA.sender;
+      inputMessage.value = DEFAULT_DATA.message;
+      renderMessageContent(DEFAULT_DATA.sender, DEFAULT_DATA.message);
+      showToast('🌸', 'Pesan dikembalikan ke bawaan.');
+    });
+
+    copyShareLinkBtn.addEventListener('click', () => {
+      const currentSender = inputSender.value.trim() || DEFAULT_DATA.sender;
+      const currentMessage = inputMessage.value.trim() || DEFAULT_DATA.message;
+
+      const shareUrl = new URL(window.location.href.split('?')[0]);
+      shareUrl.searchParams.set('dari', currentSender);
+      shareUrl.searchParams.set('pesan', currentMessage);
+
+      const tempInput = document.createElement('textarea');
+      tempInput.value = shareUrl.toString();
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+
+      showToast('🔗', 'Link pesan personal berhasil disalin!');
+    });
+
+    // Muat data awal saat halaman dibuka
+    loadSavedData();
+  </script>
+</body>
+</html>
